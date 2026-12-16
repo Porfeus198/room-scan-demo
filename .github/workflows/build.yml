@@ -18,6 +18,7 @@ jobs:
 
       - name: Build for iPhone (unsigned)
         run: |
+          set -o pipefail
           xcodebuild \
             -project RoomScanDemo.xcodeproj \
             -scheme RoomScanDemo \
@@ -28,7 +29,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build | tee build.log
+
+      - name: Report compiler errors
+        if: failure()
+        run: |
+          message=$(grep -E "error:" build.log | sed "s|$GITHUB_WORKSPACE/||" | sort -u | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Build errors::$message"
 
       - name: Package IPA
         run: |
