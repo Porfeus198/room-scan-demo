@@ -126,7 +126,7 @@ enum MeshExporter {
         return (vertexCount, faceCount)
     }
 
-    private static func readVector(_ pointer: UnsafeMutableRawPointer, offset: Int) -> SIMD3<Float> {
+    static func readVector(_ pointer: UnsafeMutableRawPointer, offset: Int) -> SIMD3<Float> {
         SIMD3<Float>(
             pointer.loadUnaligned(fromByteOffset: offset, as: Float.self),
             pointer.loadUnaligned(fromByteOffset: offset + 4, as: Float.self),

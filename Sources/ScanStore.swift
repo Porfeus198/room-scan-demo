@@ -7,6 +7,7 @@ struct SavedScan: Identifiable, Hashable {
     let date: Date
     let modelURL: URL?
     let sizeBytes: Int64
+    let photoCount: Int
 
     var id: URL { folder }
 
@@ -52,6 +53,7 @@ final class ScanStore: ObservableObject {
             guard values?.isDirectory == true else { continue }
             let files = (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
             let model = files.first { ["usdz", "ply"].contains($0.pathExtension.lowercased()) }
+            let photos = ((try? fm.contentsOfDirectory(atPath: folder.appendingPathComponent("images").path)) ?? []).filter { $0.lowercased().hasSuffix(".jpg") }.count
             var size = 0
             if let model, let fileSize = try? model.resourceValues(forKeys: [.fileSizeKey]).fileSize {
                 size = fileSize
@@ -61,7 +63,8 @@ final class ScanStore: ObservableObject {
                 name: folder.lastPathComponent,
                 date: values?.creationDate ?? .distantPast,
                 modelURL: model,
-                sizeBytes: Int64(size)
+                sizeBytes: Int64(size),
+                photoCount: photos
             ))
         }
         scans = result.sorted { $0.date > $1.date }

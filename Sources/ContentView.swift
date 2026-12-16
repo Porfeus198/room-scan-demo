@@ -5,7 +5,7 @@ import RoomPlan
 import RealityKit
 
 enum ScanMode: String, Identifiable {
-    case room, mesh, object
+    case room, mesh, object, photos
 
     var id: String { rawValue }
 }
@@ -40,6 +40,13 @@ struct ContentView: View {
                         icon: "viewfinder",
                         supported: ObjectCaptureSession.isSupported
                     )
+                    modeButton(
+                        .photos,
+                        title: "Photo set for splats",
+                        detail: "Full-resolution photos with camera positions, for photoreal models built on a PC.",
+                        icon: "camera",
+                        supported: ARWorldTrackingConfiguration.isSupported
+                    )
                 }
 
                 Section("Saved scans") {
@@ -68,6 +75,8 @@ struct ContentView: View {
                 RoomScanScreen(store: store)
             case .mesh:
                 MeshScanScreen(store: store)
+            case .photos:
+                PhotoCaptureScreen(store: store)
             case .object:
                 ObjectScanScreen(store: store)
             }
@@ -127,7 +136,7 @@ struct ScanRow: View {
 
     private var detail: String {
         guard let url = scan.modelURL else {
-            return "No model, photos only"
+            return scan.photoCount > 0 ? "\(scan.photoCount) photos for splat training" : "No model, photos only"
         }
         let size = ByteCountFormatter.string(fromByteCount: scan.sizeBytes, countStyle: .file)
         return "\(url.lastPathComponent) · \(size)"
